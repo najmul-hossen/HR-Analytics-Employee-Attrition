@@ -1,32 +1,34 @@
 # HR Analytics — Employee Attrition & Workforce Insights
 
-A portfolio project exploring employee attrition, workforce composition, compensation, satisfaction, overtime and tenure with Python, SQL and Power BI.
+A portfolio project exploring workforce composition, compensation, satisfaction, overtime, tenure and employee attrition using Python, SQL and Power BI.
 
-> **Data note:** The project uses 700 synthetic employee records created for learning and portfolio demonstration. They do not represent a real company or real people.
+> **Dataset disclosure:** 700 synthetic employee records generated for learning and portfolio demonstration. This is not real company or employee data.
 
-## Project contents
+## Project deliverables
 - `data/hr_employee_data.csv` — generated employee dataset
-- `generate_data.py` — reproducibly creates the dataset
-- `analyze.py` — calculates KPIs and exports charts/tables
+- `generate_data.py` — reproducible dataset generator
+- `analyze.py` — Python KPIs, grouped analysis and chart exports
 - `sql/hr_analysis_queries.sql` — SQL analysis queries
 - `powerbi/DAX_measures.txt` — DAX measures
-- `powerbi/POWER_BI_BUILD_GUIDE.md` — dashboard build instructions
-- `report/HR-Analytics-Employee-Attrition-Report.pdf` — project report (see PDF attachment in the conversation if this file is not present)
+- `powerbi/POWER_BI_BUILD_GUIDE.md` — dashboard setup instructions
+- `generate_report.py` — creates the PDF report and chart assets
+- `report/HR-Analytics-Employee-Attrition-Report.pdf` — generated report
+- `outputs/` and `report_assets/` — generated charts and summary
 
 ## Run locally
 ```bash
 pip install -r requirements.txt
+pip install reportlab
 python generate_data.py
 python analyze.py
+python generate_report.py
 ```
-Outputs are saved in `outputs/`.
 
 ## Power BI
-Import `data/hr_employee_data.csv`, rename the table to `HR Data`, create the measures in `powerbi/DAX_measures.txt`, then follow the dashboard guide. Save the report as `HR_Analytics_Dashboard.pbix`.
+Import `data/hr_employee_data.csv`, rename the table to `HR Data`, add the measures from `powerbi/DAX_measures.txt`, and follow the build guide. Save the native dashboard as `HR_Analytics_Dashboard.pbix`.
 
-## Main business questions
-1. What is the overall employee attrition rate?
-2. Which departments and job roles have higher attrition?
-3. Is overtime associated with attrition?
-4. How do satisfaction and work-life balance relate to attrition?
-5. How do income and tenure vary across the workforce?
+## Automated build
+GitHub Actions generates and commits the CSV dataset, analysis outputs and PDF report when project source files change. You can also run it manually from the repository's Actions tab.
+
+## Limitations
+The dataset is synthetic. Results are illustrative, not causal evidence or real HR findings. A native `.pbix` file must be saved from Power BI Desktop; the repository includes its data, DAX measures and build guide.
