@@ -1,0 +1,1 @@
+# PDF report\n\nThe six-page HR Analytics PDF report was generated separately and shared as a downloadable attachment in the ChatGPT conversation. The repository source includes reproducible data generation, Python analysis, SQL queries, and Power BI build instructions.\n

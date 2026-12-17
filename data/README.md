@@ -1,3 +1,1 @@
-# Dataset
-
-The dataset file is intended to be stored in this folder. It contains 700 synthetic employee records and is not real company or personal data.
+# Dataset\n\nThe CSV is generated locally by running `python generate_data.py`. It contains 700 synthetic employee records for learning and portfolio demonstration, not real people or company data.\n
