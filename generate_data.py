@@ -1,31 +1,50 @@
-"""Generate a reproducible synthetic HR employee dataset (700 rows)."""
-import csv
-import random
 from pathlib import Path
+import numpy as np
+import pandas as pd
 
-random.seed(42)
-OUT = Path(__file__).parent / "data" / "hr_employee_data.csv"
-OUT.parent.mkdir(parents=True, exist_ok=True)
-
-departments = {
-    "Human Resources": ["Human Resources"],
-    "Sales": ["Sales Executive", "Sales Representative", "Sales Manager"],
-    "Research & Development": ["Research Scientist", "Laboratory Technician", "Manufacturing Director", "Research Director", "Healthcare Representative"]
-}
-fields = ["Life Sciences", "Medical", "Marketing", "Technical Degree", "Other", "Human Resources"]
-headers = ["EmployeeID","Age","Gender","MaritalStatus","Department","JobRole","EducationField","Education","MonthlyIncome","YearsAtCompany","YearsSinceLastPromotion","TrainingTimesLastYear","OverTime","DistanceFromHome","BusinessTravel","JobSatisfaction","EnvironmentSatisfaction","WorkLifeBalance","PerformanceRating","Attrition","HireYear"]
-rows=[]
-for i in range(1,701):
-    dept=random.choices(list(departments), weights=[0.12,0.32,0.56])[0]
-    role=random.choice(departments[dept])
-    age=random.randint(19,60)
-    tenure=random.randint(0,min(30,age-18))
-    overtime=random.choices(["Yes","No"],weights=[0.32,0.68])[0]
-    satisfaction=random.choices([1,2,3,4],weights=[0.12,0.20,0.43,0.25])[0]
-    # Synthetic probability only; deliberately not intended as a real-world estimate.
-    p=0.06 + (0.12 if overtime=="Yes" else 0) + (0.09 if satisfaction==1 else 0) + (0.04 if tenure<2 else 0)
-    attrition="Yes" if random.random()<p else "No"
-    rows.append([f"EMP{i:04d}",age,random.choice(["Male","Female"]),random.choice(["Single","Married","Divorced"]),dept,role,random.choice(fields),random.randint(1,5),random.randint(1800,18000),tenure,random.randint(0,min(15,tenure)),random.randint(0,6),overtime,random.randint(1,29),random.choice(["Non-Travel","Travel_Rarely","Travel_Frequently"]),satisfaction,random.randint(1,4),random.randint(1,4),random.choice([3,4]),attrition,random.randint(2010,2026)])
-with OUT.open("w",newline="",encoding="utf-8") as f:
-    writer=csv.writer(f); writer.writerow(headers); writer.writerows(rows)
-print(f"Created {len(rows)} synthetic employee records at {OUT}")
+# Reproducible synthetic portfolio dataset; never represents real employees.
+rng=np.random.default_rng(42)
+n=700
+departments=np.array(["Human Resources","Sales","Research & Development"])
+dept=rng.choice(departments,n,p=[.12,.28,.60])
+roles=[]
+for d in dept:
+    if d=="Human Resources": roles.append(rng.choice(["Human Resources","Manager"]))
+    elif d=="Sales": roles.append(rng.choice(["Sales Executive","Sales Representative","Manager"]))
+    else: roles.append(rng.choice(["Research Scientist","Laboratory Technician","Manufacturing Director","Research Director"]))
+age=np.clip(rng.normal(39,10,n).round(),18,60).astype(int)
+tenure=np.clip(rng.gamma(2.2,4,n).round(),0,21).astype(int)
+overtime=rng.choice(["Yes","No"],n,p=[.28,.72])
+satisfaction=rng.integers(1,5,n)
+travel=rng.choice(["Non-Travel","Travel_Rarely","Travel_Frequently"],n,p=[.12,.68,.20])
+base=rng.normal(8500,3000,n).clip(2500,20000).round().astype(int)
+# Attrition is generated from illustrative probabilities, not a real-world model.
+p=.055 + (overtime=="Yes")*.10 + (satisfaction==1)*.10 + (tenure<2)*.07 + (dept=="Sales")*.035
+attrition=np.where(rng.random(n)<np.clip(p,.02,.55),"Yes","No")
+df=pd.DataFrame({
+"EmployeeID":[f"EMP{i:04d}" for i in range(1,n+1)],
+"Age":age,
+"Gender":rng.choice(["Male","Female"],n),
+"MaritalStatus":rng.choice(["Single","Married","Divorced"],n,p=[.38,.48,.14]),
+"Department":dept,
+"JobRole":roles,
+"EducationField":rng.choice(["Life Sciences","Medical","Marketing","Technical Degree","Human Resources","Other"],n),
+"Education":rng.integers(1,6,n),
+"MonthlyIncome":base,
+"YearsAtCompany":tenure,
+"YearsSinceLastPromotion":np.minimum(tenure,rng.integers(0,9,n)),
+"TrainingTimesLastYear":rng.integers(0,7,n),
+"OverTime":overtime,
+"DistanceFromHome":rng.integers(1,30,n),
+"BusinessTravel":travel,
+"JobSatisfaction":satisfaction,
+"EnvironmentSatisfaction":rng.integers(1,5,n),
+"WorkLifeBalance":rng.integers(1,5,n),
+"PerformanceRating":rng.choice([3,4],n,p=[.82,.18]),
+"Attrition":attrition,
+"HireYear":2025-tenure-rng.integers(0,4,n)
+})
+out=Path(__file__).parent/"data"/"hr_employee_data.csv"
+out.parent.mkdir(parents=True,exist_ok=True)
+df.to_csv(out,index=False)
+print(f"Wrote {len(df)} synthetic rows to {out}")
